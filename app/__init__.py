@@ -3,7 +3,7 @@
 import os
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 from flask_wtf.csrf import CSRFError
-from sqlalchemy import event
+from sqlalchemy import event, text
 from sqlalchemy.engine import Engine
 
 from config import config_map
@@ -108,6 +108,12 @@ def create_app(config_name: str | None = None) -> Flask:
                 500,
             )
         return render_template("errors/500.html"), 500
+
+    @app.route("/health", methods=["GET"])
+    def health_check():
+        """Lightweight readiness check for hosting platforms."""
+        db.session.execute(text("SELECT 1"))
+        return jsonify({"status": "ok"}), 200
 
     register_cli_commands(app)
     return app
