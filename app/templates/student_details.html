@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block page_heading %}Student Profile{% endblock %}
+
+{% block content %}
+{% set name_parts = student.full_name.split() %}
+{% set initials = (name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else ''))|upper %}
+
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-10">
+    <div class="sms-card mb-4">
+      <div class="sms-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar-circle">{{ initials }}</div>
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h2 class="h4 fw-bold mb-0">{{ student.full_name }}</h2>
+              <span class="badge-status {% if student.status == 'Active' %}badge-active{% elif student.status == 'Inactive' %}badge-inactive{% else %}badge-graduated{% endif %}">
+                {{ student.status }}
+              </span>
+            </div>
+            <div class="text-muted small mt-1">
+              Student ID: <strong class="text-primary">{{ student.student_id }}</strong>
+              • {{ student.department_name }} ({{ student.department_code }})
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('students.students_page') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back to Students
+          </a>
+          <a href="{{ url_for('students.edit_student_page', student_pk=student.id) }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-pencil me-1"></i>Edit Profile
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="deleteProfileBtn"
+                  data-id="{{ student.id }}" data-name="{{ student.full_name }}" data-sid="{{ student.student_id }}">
+            <i class="bi bi-trash me-1"></i>Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <div class="sms-card h-100">
+          <div class="sms-card-header">
+            <h3 class="h6 fw-semibold mb-0"><i class="bi bi-person-vcard me-2 text-primary"></i>Personal &amp; Contact Details</h3>
+          </div>
+          <div class="sms-card-body">
+            <dl class="row mb-0 small">
+              <dt class="col-5 text-muted mb-2">Email Address</dt>
+              <dd class="col-7 mb-2 fw-medium">{{ student.email }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Phone Number</dt>
+              <dd class="col-7 mb-2 fw-medium">{{ student.phone }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Gender</dt>
+              <dd class="col-7 mb-2">{{ student.gender }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Date of Birth</dt>
+              <dd class="col-7 mb-2">{{ student.date_of_birth }}</dd>
+
+              <dt class="col-5 text-muted mb-0">Address</dt>
+              <dd class="col-7 mb-0">{{ student.address }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <div class="sms-card h-100">
+          <div class="sms-card-header">
+            <h3 class="h6 fw-semibold mb-0"><i class="bi bi-mortarboard me-2 text-primary"></i>Academic Information</h3>
+          </div>
+          <div class="sms-card-body">
+            <dl class="row mb-0 small">
+              <dt class="col-5 text-muted mb-2">Student ID</dt>
+              <dd class="col-7 mb-2 fw-semibold text-primary">{{ student.student_id }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Department</dt>
+              <dd class="col-7 mb-2 fw-medium">{{ student.department_name }} ({{ student.department_code }})</dd>
+
+              <dt class="col-5 text-muted mb-2">Enrolled Course</dt>
+              <dd class="col-7 mb-2 fw-medium">{{ student.course_name }} ({{ student.course_code }})</dd>
+
+              <dt class="col-5 text-muted mb-2">Current Semester</dt>
+              <dd class="col-7 mb-2">Semester {{ student.semester }}</dd>
+
+              <dt class="col-5 text-muted mb-2">Admission Date</dt>
+              <dd class="col-7 mb-2">{{ student.admission_date }}</dd>
+
+              <dt class="col-5 text-muted mb-0">Current Status</dt>
+              <dd class="col-7 mb-0">{{ student.status }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("deleteProfileBtn");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      const { SMSApi, SMSUI } = window;
+      const id = btn.getAttribute("data-id");
+      const name = btn.getAttribute("data-name");
+      const sid = btn.getAttribute("data-sid");
+      const ok = await SMSUI.confirmAction({
+        title: "Delete Student Record",
+        message: `Are you sure you want to permanently delete ${name} (${sid})?`,
+        confirmText: "Delete Student",
+      });
+      if (!ok) return;
+      try {
+        const res = await SMSApi.del(`/api/students/${id}`);
+        SMSUI.showToast(res.message, "success");
+        setTimeout(() => { window.location.href = "/students"; }, 600);
+      } catch (err) {
+        SMSUI.showToast(err.message || "Failed to delete student.", "danger");
+      }
+    });
+  });
+</script>
+{% endblock %}
