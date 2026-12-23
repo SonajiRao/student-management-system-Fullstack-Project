@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Register Student{% endblock %}
+{% block page_heading %}Register New Student{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-10">
+    <div class="sms-card">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Student Registration Form</h2>
+        <a href="{{ url_for('students.students_page') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left me-1"></i>Back to Students
+        </a>
+      </div>
+
+      <div class="sms-card-body">
+        <div id="formErrorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="studentForm" data-mode="create" novalidate>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="full_name" class="form-label small fw-medium">Full Name *</label>
+              <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. Aarav Verma" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="student_id" class="form-label small fw-medium">Student ID (Optional - Auto-generated if blank)</label>
+              <input type="text" class="form-control" id="student_id" name="student_id" placeholder="e.g. STU-2026-0015" />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="email" class="form-label small fw-medium">Email Address *</label>
+              <input type="email" class="form-control" id="email" name="email" placeholder="student@campus.edu" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="phone" class="form-label small fw-medium">Phone Number *</label>
+              <input type="tel" class="form-control" id="phone" name="phone" placeholder="+91-9876543210" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="gender" class="form-label small fw-medium">Gender *</label>
+              <select class="form-select" id="gender" name="gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="date_of_birth" class="form-label small fw-medium">Date of Birth *</label>
+              <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="admission_date" class="form-label small fw-medium">Admission Date *</label>
+              <input type="date" class="form-control" id="admission_date" name="admission_date" required />
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="department_id" class="form-label small fw-medium">Department *</label>
+              <select class="form-select" id="department_id" name="department_id" required>
+                <option value="">Select Department</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-5">
+              <label for="course_id" class="form-label small fw-medium">Course *</label>
+              <select class="form-select" id="course_id" name="course_id" required>
+                <option value="">Select Course</option>
+                {% for course in courses %}
+                <option value="{{ course.id }}" data-department-id="{{ course.department_id }}">
+                  {{ course.name }} ({{ course.code }})
+                </option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="semester" class="form-label small fw-medium">Semester *</label>
+              <select class="form-select" id="semester" name="semester" required>
+                <option value="">Select</option>
+                {% for s in range(1, 9) %}
+                <option value="{{ s }}">Semester {{ s }}</option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-9">
+              <label for="address" class="form-label small fw-medium">Residential Address *</label>
+              <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter full residential address" required></textarea>
+              <div class="invalid-feedback"></div>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label for="status" class="form-label small fw-medium">Initial Status</label>
+              <select class="form-select" id="status" name="status">
+                <option value="Active" selected>Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <div class="invalid-feedback"></div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a href="{{ url_for('students.students_page') }}" class="btn btn-light border">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4" id="submitStudentBtn">
+              <i class="bi bi-check2-circle me-1"></i>Register Student
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/student_form.js') }}"></script>
+{% endblock %}
