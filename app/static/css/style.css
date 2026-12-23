@@ -355,3 +355,29 @@ body {
     padding: 1rem;
   }
 }
+
+/* ---------- Print Styles ---------- */
+@media print {
+  body {
+    background-color: #ffffff;
+  }
+
+  .sidebar,
+  .topbar,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  .page-body {
+    padding: 0 !important;
+  }
+
+  .sms-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}
