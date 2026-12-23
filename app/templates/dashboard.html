@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Administrator Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <p class="text-muted mb-0 small" id="dashboardExtraCounts">Loading live database summary...</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshDashboardBtn">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </button>
+    <a href="{{ url_for('students.add_student_page') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-person-plus-fill me-1"></i>Register Student
+    </a>
+  </div>
+</div>
+
+<div id="dashboardError" class="alert alert-danger d-none" role="alert"></div>
+<div id="dashboardLoading" class="text-center py-2 d-none">
+  <span class="spinner-border spinner-border-sm text-primary me-2"></span>
+  <span class="small text-muted">Fetching live database statistics...</span>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" id="statTotalStudents">—</div>
+      </div>
+      <div class="stat-icon bg-primary-subtle text-primary">
+        <i class="bi bi-people-fill"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Active Students</div>
+        <div class="stat-value" id="statActiveStudents">—</div>
+      </div>
+      <div class="stat-icon bg-success-subtle text-success">
+        <i class="bi bi-person-check-fill"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Inactive Students</div>
+        <div class="stat-value" id="statInactiveStudents">—</div>
+      </div>
+      <div class="stat-icon bg-warning-subtle text-warning">
+        <i class="bi bi-person-dash-fill"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Departments</div>
+        <div class="stat-value" id="statTotalDepartments">—</div>
+      </div>
+      <div class="stat-icon bg-info-subtle text-info">
+        <i class="bi bi-building"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Distribution Charts -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="sms-card h-100">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Students by Department</h2>
+        <a href="{{ url_for('departments.departments_page') }}" class="small text-decoration-none">Manage</a>
+      </div>
+      <div class="sms-card-body" id="deptDistributionList">
+        <p class="text-muted small mb-0">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="sms-card h-100">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Students by Semester</h2>
+        <a href="{{ url_for('reports.reports_page') }}" class="small text-decoration-none">View Report</a>
+      </div>
+      <div class="sms-card-body" id="semesterDistributionList">
+        <p class="text-muted small mb-0">Loading...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Students & Activity Feed -->
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="sms-card h-100">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Recently Registered Students</h2>
+        <a href="{{ url_for('students.students_page') }}" class="small text-decoration-none">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th>Semester</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentStudentsBody">
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Loading recent records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="sms-card h-100">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Recent Activities</h2>
+        <span class="badge bg-light text-secondary border">Audit Log</span>
+      </div>
+      <div class="sms-card-body">
+        <ul class="list-group list-group-flush" id="recentActivitiesList">
+          <li class="list-group-item px-0 text-muted small">Loading activity log...</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
