@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock %}
+{% block page_heading %}Student Directory{% endblock %}
+
+{% block content %}
+<div class="sms-card mb-3">
+  <div class="sms-card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4 col-lg-3">
+        <label for="searchInput" class="form-label small fw-medium mb-1">Search</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" id="searchInput" placeholder="Name, Student ID, or Email" />
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-2">
+        <label for="departmentFilter" class="form-label small fw-medium mb-1">Department</label>
+        <select class="form-select form-select-sm" id="departmentFilter">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+          <option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-2">
+        <label for="courseFilter" class="form-label small fw-medium mb-1">Course</label>
+        <select class="form-select form-select-sm" id="courseFilter">
+          <option value="">All Courses</option>
+          {% for course in courses %}
+          <option value="{{ course.id }}">{{ course.code }} - {{ course.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-4 col-md-3 col-lg-1">
+        <label for="semesterFilter" class="form-label small fw-medium mb-1">Sem</label>
+        <select class="form-select form-select-sm" id="semesterFilter">
+          <option value="">All</option>
+          {% for s in range(1, 9) %}
+          <option value="{{ s }}">Sem {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-4 col-md-3 col-lg-1">
+        <label for="statusFilter" class="form-label small fw-medium mb-1">Status</label>
+        <select class="form-select form-select-sm" id="statusFilter">
+          <option value="">All</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Graduated">Graduated</option>
+        </select>
+      </div>
+
+      <div class="col-4 col-md-3 col-lg-2">
+        <label for="sortBySelect" class="form-label small fw-medium mb-1">Sort By</label>
+        <div class="input-group input-group-sm">
+          <select class="form-select" id="sortBySelect">
+            <option value="created_at">Recent</option>
+            <option value="full_name">Name</option>
+            <option value="admission_date">Admission Date</option>
+            <option value="student_id">Student ID</option>
+          </select>
+          <select class="form-select" id="sortOrderSelect" style="max-width: 78px;">
+            <option value="desc">Desc</option>
+            <option value="asc">Asc</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-3 col-lg-1 d-grid">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="resetFiltersBtn">
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sms-card">
+  <div class="sms-card-header">
+    <div class="d-flex align-items-center gap-2">
+      <span class="small text-muted" id="studentsCountLabel">Loading students...</span>
+      <span class="spinner-border spinner-border-sm text-primary d-none" id="studentsLoading"></span>
+    </div>
+    <a href="{{ url_for('students.add_student_page') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-person-plus-fill me-1"></i>Add Student
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Student ID</th>
+          <th>Student</th>
+          <th>Phone</th>
+          <th>Department</th>
+          <th>Course</th>
+          <th>Semester</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="studentsTableBody">
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">Loading student records...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="p-3 border-top d-flex justify-content-end">
+    <nav aria-label="Student pagination">
+      <ul class="pagination pagination-sm mb-0" id="studentsPagination"></ul>
+    </nav>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/students.js') }}"></script>
+{% endblock %}
