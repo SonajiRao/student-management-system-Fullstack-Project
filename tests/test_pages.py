@@ -32,3 +32,9 @@ def test_all_portal_pages_render(auth_client, client):
     not_found = auth_client.get("/students/99999")
     assert not_found.status_code == 404
     assert b"Requested Resource Not Found" in not_found.data
+
+
+def test_health_endpoint_returns_ok(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.get_json() == {"status": "ok"}
