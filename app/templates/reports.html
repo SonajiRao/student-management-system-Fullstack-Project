@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+{% block page_heading %}Institutional Reports &amp; CSV Export{% endblock %}
+
+{% block content %}
+<!-- Summary Counters -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" id="repTotalStudents">—</div>
+      </div>
+      <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Active Students</div>
+        <div class="stat-value" id="repActiveStudents">—</div>
+      </div>
+      <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-check-circle"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Inactive Students</div>
+        <div class="stat-value" id="repInactiveStudents">—</div>
+      </div>
+      <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-pause-circle"></i></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Graduated</div>
+        <div class="stat-value" id="repGraduatedStudents">—</div>
+      </div>
+      <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-mortarboard"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Export Section -->
+<div class="sms-card mb-4">
+  <div class="sms-card-header">
+    <div>
+      <h2 class="h6 fw-semibold mb-0">Export Student Records (CSV)</h2>
+      <small class="text-muted">Optionally filter records before downloading a spreadsheet-ready CSV file.</small>
+    </div>
+  </div>
+  <div class="sms-card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="exportDeptFilter" class="form-label small fw-medium">Department</label>
+        <select class="form-select form-select-sm" id="exportDeptFilter">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+          <option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="exportSemFilter" class="form-label small fw-medium">Semester</label>
+        <select class="form-select form-select-sm" id="exportSemFilter">
+          <option value="">All Semesters</option>
+          {% for s in range(1, 9) %}
+          <option value="{{ s }}">Semester {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="exportStatusFilter" class="form-label small fw-medium">Status</label>
+        <select class="form-select form-select-sm" id="exportStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Graduated">Graduated</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="button" class="btn btn-navy btn-sm" id="exportCsvBtn">
+          <i class="bi bi-download me-1"></i>Download CSV
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Breakdown Tables -->
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="sms-card h-100">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Department-wise Enrollment</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Department</th>
+              <th>Students</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody id="reportDeptBody">
+            <tr><td colspan="4" class="text-center text-muted py-4">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="sms-card h-100">
+      <div class="sms-card-header">
+        <h2 class="h6 fw-semibold mb-0">Semester-wise Distribution</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Semester</th>
+              <th>Students</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody id="reportSemBody">
+            <tr><td colspan="3" class="text-center text-muted py-4">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}
