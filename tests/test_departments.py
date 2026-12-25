@@ -48,3 +48,19 @@ def test_department_crud_and_delete_protection(app, auth_client):
     # Empty department can be deleted cleanly
     del_resp = auth_client.delete(f"/api/departments/{new_dept['id']}")
     assert del_resp.status_code == 200
+
+
+def test_duplicate_department_code_and_name_conflict(auth_client):
+    dup_code = auth_client.post(
+        "/api/departments",
+        json={"code": "cse", "name": "Unique Dept Name"},
+    )
+    assert dup_code.status_code == 409
+    assert "code" in dup_code.get_json()["errors"]
+
+    dup_name = auth_client.post(
+        "/api/departments",
+        json={"code": "NEWD", "name": "computer science"},
+    )
+    assert dup_name.status_code == 409
+    assert "name" in dup_name.get_json()["errors"]
