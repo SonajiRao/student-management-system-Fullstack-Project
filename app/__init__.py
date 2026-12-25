@@ -109,6 +109,14 @@ def create_app(config_name: str | None = None) -> Flask:
             )
         return render_template("errors/500.html"), 500
 
+    @app.after_request
+    def apply_security_headers(response):
+        """Attach baseline HTTP security headers to all responses."""
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
     @app.route("/health", methods=["GET"])
     def health_check():
         """Lightweight readiness check for hosting platforms."""
