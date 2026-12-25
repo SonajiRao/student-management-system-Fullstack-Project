@@ -11,6 +11,7 @@ from app.services.department_service import list_departments
 from app.services.student_service import (
     create_student,
     delete_student,
+    generate_student_id,
     get_student_or_404,
     list_students,
     update_student,
@@ -105,6 +106,13 @@ def api_list_students():
         per_page=per_page,
     )
     return jsonify({"success": True, "data": result})
+
+
+@students_bp.route("/api/students/next-id", methods=["GET"])
+@login_required
+def api_next_student_id():
+    """Return the next auto-generated Student ID preview."""
+    return jsonify({"success": True, "data": {"student_id": generate_student_id()}})
 
 
 @students_bp.route("/api/students/<int:student_pk>", methods=["GET"])
