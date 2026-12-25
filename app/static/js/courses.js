@@ -35,10 +35,15 @@
             <td>${c.credits}</td>
             <td><span class="badge bg-success-subtle text-success">${c.student_count} Student(s)</span></td>
             <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary js-edit-course" data-id="${c.id}">
+              <button type="button" class="btn btn-sm btn-outline-primary js-edit-course"
+                      data-id="${c.id}" title="Edit ${SMSUI.escapeHtml(c.name)}"
+                      aria-label="Edit ${SMSUI.escapeHtml(c.name)}">
                 <i class="bi bi-pencil"></i> Edit
               </button>
-              <button type="button" class="btn btn-sm btn-outline-danger js-delete-course" data-id="${c.id}" data-name="${SMSUI.escapeHtml(c.name)}">
+              <button type="button" class="btn btn-sm btn-outline-danger js-delete-course"
+                      data-id="${c.id}" data-name="${SMSUI.escapeHtml(c.name)}"
+                      title="Delete ${SMSUI.escapeHtml(c.name)}"
+                      aria-label="Delete ${SMSUI.escapeHtml(c.name)}">
                 <i class="bi bi-trash"></i> Delete
               </button>
             </td>
