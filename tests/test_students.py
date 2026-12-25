@@ -245,3 +245,20 @@ def test_student_edge_case_date_gender_and_status_validation(app, auth_client):
     )
     assert future_adm.status_code == 400
     assert "admission_date" in future_adm.get_json()["errors"]
+
+
+def test_search_by_email_and_sort_by_admission_date(auth_client):
+    by_email = auth_client.get("/api/students?q=bob@campus.edu").get_json()["data"]
+    assert by_email["pagination"]["total"] == 1
+    assert by_email["items"][0]["student_id"] == "STU-2026-0002"
+
+    asc = auth_client.get(
+        "/api/students?sort_by=admission_date&sort_order=asc"
+    ).get_json()["data"]["items"]
+    assert asc[0]["full_name"] == "Bob Miller"
+    assert asc[1]["full_name"] == "Alice Johnson"
+
+    desc = auth_client.get(
+        "/api/students?sort_by=admission_date&sort_order=desc"
+    ).get_json()["data"]["items"]
+    assert desc[0]["full_name"] == "Alice Johnson"
