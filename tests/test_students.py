@@ -198,3 +198,50 @@ def test_search_filter_sort_and_pagination(app, auth_client):
         "/api/students?sort_by=full_name&sort_order=asc&page=2&per_page=1"
     ).get_json()["data"]
     assert res_page2["items"][0]["full_name"] == "Bob Miller"
+
+
+def test_student_edge_case_date_gender_and_status_validation(app, auth_client):
+    with app.app_context():
+        dept_id = Department.query.filter_by(code="CSE").first().id
+        course_id = Course.query.filter_by(code="CSE-BE").first().id
+
+    resp = auth_client.post(
+        "/api/students",
+        json={
+            "full_name": "Edge Case Student",
+            "email": "edge@campus.edu",
+            "phone": "+91-9876543219",
+            "gender": "InvalidGender",
+            "date_of_birth": "2006-05-10",
+            "department_id": dept_id,
+            "course_id": course_id,
+            "semester": 2,
+            "address": "123 Campus Street",
+            "admission_date": "2006-05-10",
+            "status": "Suspended",
+        },
+    )
+    assert resp.status_code == 400
+    errors = resp.get_json()["errors"]
+    assert "gender" in errors
+    assert "admission_date" in errors
+    assert "status" in errors
+
+    future_adm = auth_client.post(
+        "/api/students",
+        json={
+            "full_name": "Future Student",
+            "email": "future@campus.edu",
+            "phone": "+91-9876543218",
+            "gender": "Female",
+            "date_of_birth": "2005-05-10",
+            "department_id": dept_id,
+            "course_id": course_id,
+            "semester": 2,
+            "address": "123 Campus Street",
+            "admission_date": "2099-01-01",
+            "status": "Active",
+        },
+    )
+    assert future_adm.status_code == 400
+    assert "admission_date" in future_adm.get_json()["errors"]
