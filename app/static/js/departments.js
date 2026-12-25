@@ -32,10 +32,15 @@
             <td><span class="badge bg-primary-subtle text-primary">${d.course_count} Course(s)</span></td>
             <td><span class="badge bg-success-subtle text-success">${d.student_count} Student(s)</span></td>
             <td class="text-end text-nowrap">
-              <button type="button" class="btn btn-sm btn-outline-primary js-edit-dept" data-id="${d.id}">
+              <button type="button" class="btn btn-sm btn-outline-primary js-edit-dept"
+                      data-id="${d.id}" title="Edit ${SMSUI.escapeHtml(d.name)}"
+                      aria-label="Edit ${SMSUI.escapeHtml(d.name)}">
                 <i class="bi bi-pencil"></i> Edit
               </button>
-              <button type="button" class="btn btn-sm btn-outline-danger js-delete-dept" data-id="${d.id}" data-name="${SMSUI.escapeHtml(d.name)}">
+              <button type="button" class="btn btn-sm btn-outline-danger js-delete-dept"
+                      data-id="${d.id}" data-name="${SMSUI.escapeHtml(d.name)}"
+                      title="Delete ${SMSUI.escapeHtml(d.name)}"
+                      aria-label="Delete ${SMSUI.escapeHtml(d.name)}">
                 <i class="bi bi-trash"></i> Delete
               </button>
             </td>
