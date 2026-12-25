@@ -1,5 +1,7 @@
 """Student CRUD, validation, duplicate prevention, search, filter, and persistence tests."""
 
+from datetime import date
+
 from app.extensions import db
 from app.models import Course, Department, Student
 
@@ -262,3 +264,14 @@ def test_search_by_email_and_sort_by_admission_date(auth_client):
         "/api/students?sort_by=admission_date&sort_order=desc"
     ).get_json()["data"]["items"]
     assert desc[0]["full_name"] == "Alice Johnson"
+
+
+def test_next_student_id_preview_endpoint(auth_client, client):
+    unauth = client.get("/api/students/next-id")
+    assert unauth.status_code == 401
+
+    resp = auth_client.get("/api/students/next-id")
+    assert resp.status_code == 200
+    payload = resp.get_json()
+    assert payload["success"] is True
+    assert payload["data"]["student_id"].startswith(f"STU-{date.today().year}-")
