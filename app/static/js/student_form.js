@@ -74,6 +74,16 @@
     filterCoursesByDepartment(deptSelect, courseSelect, initialCourseId);
     deptSelect.addEventListener("change", () => filterCoursesByDepartment(deptSelect, courseSelect));
 
+    if (form.getAttribute("data-mode") === "create" && form.student_id && !form.student_id.value) {
+      window.SMSApi.get("/api/students/next-id")
+        .then((res) => {
+          if (res && res.data && res.data.student_id) {
+            form.student_id.placeholder = `Auto: ${res.data.student_id}`;
+          }
+        })
+        .catch(() => {});
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const { SMSApi, SMSUI } = window;
