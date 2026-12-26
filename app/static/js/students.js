@@ -77,15 +77,18 @@
             <td>Sem ${s.semester}</td>
             <td>${SMSUI.statusBadge(s.status)}</td>
             <td class="text-end text-nowrap">
-              <a href="/students/${s.id}" class="btn btn-sm btn-outline-secondary" title="View Profile">
+              <a href="/students/${s.id}" class="btn btn-sm btn-outline-secondary"
+                 title="View Profile" aria-label="View profile of ${SMSUI.escapeHtml(s.full_name)}">
                 <i class="bi bi-eye"></i>
               </a>
-              <a href="/students/${s.id}/edit" class="btn btn-sm btn-outline-primary" title="Edit Student">
+              <a href="/students/${s.id}/edit" class="btn btn-sm btn-outline-primary"
+                 title="Edit Student" aria-label="Edit ${SMSUI.escapeHtml(s.full_name)}">
                 <i class="bi bi-pencil"></i>
               </a>
               <button type="button" class="btn btn-sm btn-outline-danger js-delete-student"
                 data-id="${s.id}" data-name="${SMSUI.escapeHtml(s.full_name)}"
-                data-sid="${SMSUI.escapeHtml(s.student_id)}" title="Delete Student">
+                data-sid="${SMSUI.escapeHtml(s.student_id)}" title="Delete Student"
+                aria-label="Delete ${SMSUI.escapeHtml(s.full_name)}">
                 <i class="bi bi-trash"></i>
               </button>
             </td>
