@@ -61,3 +61,18 @@ def test_reports_and_csv_export(auth_client, client):
     filtered_csv = auth_client.get("/api/reports/students/export?status=Active").data.decode("utf-8")
     assert "Alice Johnson" in filtered_csv
     assert "Bob Miller" not in filtered_csv
+
+
+def test_csv_export_filters_by_department_and_semester(app, auth_client):
+    with app.app_context():
+        me_id = Department.query.filter_by(code="ME").first().id
+
+    by_dept = auth_client.get(
+        f"/api/reports/students/export?department_id={me_id}"
+    ).data.decode("utf-8")
+    assert "Bob Miller" in by_dept
+    assert "Alice Johnson" not in by_dept
+
+    by_sem = auth_client.get("/api/reports/students/export?semester=2").data.decode("utf-8")
+    assert "Alice Johnson" in by_sem
+    assert "Bob Miller" not in by_sem
