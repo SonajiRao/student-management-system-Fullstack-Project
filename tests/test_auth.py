@@ -1,5 +1,6 @@
 """Authentication, authorization, password hashing, and session tests."""
 
+from app.extensions import db
 from app.models import Admin
 
 
@@ -54,3 +55,25 @@ def test_unauthorized_dashboard_and_api_access_blocked(client):
     api_resp = client.get("/api/students")
     assert api_resp.status_code == 401
     assert api_resp.get_json()["success"] is False
+
+
+def test_email_login_and_inactive_admin_rejected(app, client):
+    email_login = client.post(
+        "/login",
+        json={"username": "testadmin@college.edu", "password": "StrongPass@123"},
+    )
+    assert email_login.status_code == 200
+    assert email_login.get_json()["success"] is True
+    client.post("/logout", headers={"Accept": "application/json"})
+
+    with app.app_context():
+        admin = Admin.query.filter_by(username="testadmin").first()
+        admin.is_active = False
+        db.session.commit()
+
+    blocked = client.post(
+        "/login",
+        json={"username": "testadmin", "password": "StrongPass@123"},
+    )
+    assert blocked.status_code == 401
+    assert blocked.get_json()["success"] is False
