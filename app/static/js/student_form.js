@@ -74,14 +74,19 @@
     filterCoursesByDepartment(deptSelect, courseSelect, initialCourseId);
     deptSelect.addEventListener("change", () => filterCoursesByDepartment(deptSelect, courseSelect));
 
-    if (form.getAttribute("data-mode") === "create" && form.student_id && !form.student_id.value) {
-      window.SMSApi.get("/api/students/next-id")
-        .then((res) => {
-          if (res && res.data && res.data.student_id) {
-            form.student_id.placeholder = `Auto: ${res.data.student_id}`;
-          }
-        })
-        .catch(() => {});
+    if (form.getAttribute("data-mode") === "create") {
+      if (form.admission_date && !form.admission_date.value) {
+        form.admission_date.value = new Date().toISOString().split("T")[0];
+      }
+      if (form.student_id && !form.student_id.value) {
+        window.SMSApi.get("/api/students/next-id")
+          .then((res) => {
+            if (res && res.data && res.data.student_id) {
+              form.student_id.placeholder = `Auto: ${res.data.student_id}`;
+            }
+          })
+          .catch(() => {});
+      }
     }
 
     form.addEventListener("submit", async (e) => {
